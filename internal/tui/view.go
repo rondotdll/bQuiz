@@ -32,7 +32,7 @@ func (m Model) Body() string {
 	var col1, col2 gloss.Style
 	col1 = gloss.NewStyle().
 		Padding(0, 1).
-		Width(int(math.Floor(float64(m.width) * 0.66)))
+		Width(int(math.Floor(float64(m.width) * 0.75)))
 	col2 = gloss.NewStyle().
 		Padding(1, 1).
 		Width(m.width - col1.GetWidth())
@@ -52,7 +52,7 @@ func (m Model) Body() string {
 
 		prefix := fmt.Sprintf("%s [%s] ", cursor, checked)
 		line := gloss.NewStyle().
-			Width(col1.GetWidth() - (len(prefix) + 3)).
+			Width(col1.GetWidth() - (len(prefix) + 5)). // L Padding (inner) + R Padding (inner) + L Padding (outer) + R Padding (outer) + Static Offset from Cursor
 			Render(choice)
 
 		bodyBuf.WriteString(style.Render(gloss.JoinHorizontal(gloss.Left,
