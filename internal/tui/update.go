@@ -16,12 +16,12 @@ func (m Model) handleKeyPress(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.cursor--
 		}
 	case "down", "j":
-		if m.cursor < len(m.question.Choices)-1 {
+		if m.cursor < len(m.questions[m.qid].Choices)-1 {
 			m.cursor++
 		}
 	case "space":
 		ok := slices.Contains(m.selected, m.cursor)
-		isStrict, maxSelections := m.question.Strict, len(m.question.Answers)
+		isStrict, maxSelections := m.questions[m.qid].Strict, len(m.questions[m.qid].Answers)
 		if isStrict {
 			if len(m.selected) < maxSelections {
 				goto toggle
@@ -38,7 +38,13 @@ func (m Model) handleKeyPress(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.selected = remove(m.selected, m.cursor)
 		}
 	case "enter":
+		m.qid = m.qid + 1
+		m.selected = []int{}
+		m.cursor = 0
 
+		if m.qid >= len(m.questions) {
+			m.qid = 0
+		}
 	}
 
 	return m, nil

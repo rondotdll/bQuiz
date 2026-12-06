@@ -31,19 +31,14 @@ func (m Model) Body() string {
 	var bodyBuf strings.Builder
 	var col1, col2 gloss.Style
 	col1 = gloss.NewStyle().
-		Padding(1, 1).
-		Width(int(math.Floor(float64(m.width) * 0.66))).
-		BorderRight(true).
-		BorderStyle(gloss.NormalBorder()).
-		BorderForeground(gloss.Color("238"))
+		Padding(0, 1).
+		Width(int(math.Floor(float64(m.width) * 0.66)))
 	col2 = gloss.NewStyle().
 		Padding(1, 1).
 		Width(m.width - col1.GetWidth())
 
-	for i, choice := range m.question.Choices {
-		cursor := ""
-		checked := " "
-		style := option_s
+	for i, choice := range m.questions[m.qid].Choices {
+		cursor, checked, style := "", " ", option_s
 
 		if slices.Contains(m.selected, i) {
 			checked = "X"
@@ -55,27 +50,47 @@ func (m Model) Body() string {
 			style = optionFocus_s
 		}
 
-		if strings.Contains(choice, "\n") {
-			choice = fmt.Sprintf(strings.Join(strings.Split(choice, "\n"), "\n     %s"), cursor)
-		}
+		prefix := fmt.Sprintf("%s [%s] ", cursor, checked)
+		line := gloss.NewStyle().
+			Width(col1.GetWidth() - (len(prefix) + 3)).
+			Render(choice)
 
-		bodyBuf.WriteString(style.Render(
-			fmt.Sprintf("%s [%s] %s", cursor, checked, choice)))
+		bodyBuf.WriteString(style.Render(gloss.JoinHorizontal(gloss.Left,
+			prefix, line)))
 
 		bodyBuf.WriteByte('\n')
 	}
 
+	if (len(strings.Split(bodyBuf.String(), "\n")) + len(strings.Split(m.questions[m.qid].Prompt, "\n")) + 1) > 8 {
+		col1 = col1.
+			BorderRight(true).
+			BorderStyle(gloss.NormalBorder()).
+			BorderForeground(gloss.Color("238"))
+		col2 = col2.Padding(0, 0).Width(m.width - col1.GetWidth() - 1)
+	} else {
+		col2 = col2.
+			BorderLeft(true).
+			BorderStyle(gloss.NormalBorder()).
+			BorderForeground(gloss.Color("238"))
+	}
+
 	return gloss.JoinVertical(gloss.Left,
-		muted_s.Width(m.width).Render(fmt.Sprintf("Question %d", m.qid)),
+		muted_s.Width(m.width).Render(fmt.Sprintf("Question %d", m.qid+1)),
 		"",
 		gloss.JoinHorizontal(gloss.Center,
-			col1.Padding(0, 1).Render(gloss.JoinVertical(gloss.Left,
-				default_s.Render(fmt.Sprintf("%s", m.question.Prompt)),
+			col1.Render(gloss.JoinVertical(gloss.Left,
+				default_s.Render(fmt.Sprintf("%s", m.questions[m.qid].Prompt)),
 				"",
 				strings.TrimSuffix(bodyBuf.String(), "\n"))),
-			col2.Render(gloss.JoinVertical(gloss.Left,
-				"Poop",
-				"God",
+			col2.AlignHorizontal(gloss.Center).Render(gloss.JoinVertical(gloss.Center,
+				muted_s.Render("Missed"),
+				gloss.NewStyle().Foreground(gloss.Color("204")).Render("4"),
+				"",
+				muted_s.Render("Answered"),
+				default_s.Render("8"),
+				"",
+				muted_s.Render("Accuracy"),
+				gloss.NewStyle().Foreground(gloss.Color("222")).Render("50%"),
 			)),
 		),
 	)
@@ -99,7 +114,11 @@ func (m Model) View() tea.View {
 	header := m.Header()
 	footer := m.Footer()
 
-	body := gloss.NewStyle().Padding(1, 0).Render(m.Body())
+	body := gloss.NewStyle().
+		Padding(1, 0).
+		Height(m.height - 8).
+		AlignVertical(gloss.Center).
+		Render(m.Body())
 
 	content := gloss.JoinVertical(gloss.Left,
 		header,

@@ -9,8 +9,8 @@ import (
 )
 
 type Model struct {
-	qid      int
-	question parser.Question
+	qid       int
+	questions []parser.Question
 
 	cursor   int
 	selected []int
@@ -22,9 +22,9 @@ type Model struct {
 
 func InitialModel(questions []parser.Question) Model {
 	return Model{
-		qid:      1,
-		question: questions[0],
-		selected: []int{},
+		qid:       0,
+		questions: questions,
+		selected:  []int{},
 		progress: progress.New(
 			progress.WithColors(gloss.Color(accent), gloss.Color("44")),
 			progress.WithFillCharacters('/', '/')),
