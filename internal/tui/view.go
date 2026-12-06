@@ -86,7 +86,7 @@ func (m Model) Body() string {
 				muted_s.Render("Missed"),
 				gloss.NewStyle().Foreground(gloss.Color("204")).Render("4"),
 				"",
-				muted_s.Render("Answered"),
+				muted_s.Render("Mastered"),
 				default_s.Render("8"),
 				"",
 				muted_s.Render("Accuracy"),
