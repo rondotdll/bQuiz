@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"bQuiz/internal/parser"
 	"fmt"
 	"image/color"
 	"slices"
@@ -17,21 +18,32 @@ func h_float(s string, pos gloss.Position, w int) string {
 	return gloss.NewStyle().Width(w).AlignHorizontal(pos).Render(s)
 }
 
-// remove an item from a slice
-func remove(slice []int, i int) []int {
-	s := slices.Index(slice, i)
+// remove an item v from a slice
+func remove(slice []int, v int) []int {
+	s := slices.Index(slice, v)
 	if s == -1 {
 		return slice
 	}
 	return append(slice[:s], slice[s+1:]...)
 }
 
-// remove an item from a slice at a specific index
-func removeAt(slice []int, s int) []int {
+// remove an item from a slice at a index i
+func removeAt(slice []int, i int) []int {
 	if len(slice) < 1 {
 		return slice
 	}
-	return append(slice[:s], slice[s+1:]...)
+	return append(slice[:i], slice[i+1:]...)
+}
+
+// Gets pointer to and the index of q in s.
+// Returns (nil, -1) if q isn't found
+func getScored(s []Scored, q *parser.Question) (*Scored, int) {
+	for i, v := range s {
+		if v.question == q {
+			return &s[i], i
+		}
+	}
+	return nil, -1
 }
 
 func overlay(a, b string) string {

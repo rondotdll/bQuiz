@@ -33,7 +33,7 @@ func LoadQuiz(path string) []Question {
 	lines := FReadAllLines(path)
 
 	if len(lines) < 1 {
-		panic("Bad quiz file format")
+		panic("Err: Bad quiz file")
 	}
 
 	// TODO: Cleanup this logic

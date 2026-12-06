@@ -10,9 +10,17 @@ import (
 )
 
 func main() {
-	test()
+	args := os.Args[1:]
 
-	questions := parser.LoadQuiz("./test_data/NetAuth_mod1.quiz")
+	var questions []parser.Question
+	if len(args) == 0 {
+		println("Usage: \n    bQuiz \"./QuizA.bqz\" \"./QuizB.bqz\" ...")
+		os.Exit(1)
+	}
+
+	for _, arg := range args {
+		questions = append(questions, parser.LoadQuiz(arg)...)
+	}
 
 	p := tea.NewProgram(tui.InitialModel(questions))
 
@@ -20,9 +28,6 @@ func main() {
 		fmt.Println("Error running program:", err)
 		os.Exit(1)
 	}
-}
 
-func test() {
-
-	//os.Exit(0)
+	println("You've mastered everything! Nice work!")
 }

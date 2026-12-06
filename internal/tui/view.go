@@ -18,7 +18,8 @@ func (m Model) Header() string {
 	m.progress.PercentageStyle = muted_s
 
 	return gloss.JoinVertical(gloss.Left,
-		m.progress.ViewAs(0.5),
+		m.progress.ViewAs(
+			float64(len(m.questions)-len(m.pool))/float64(len(m.questions))),
 		gloss.NewStyle().
 			Width(m.width).
 			BorderBottom(true).
@@ -37,7 +38,7 @@ func (m Model) Body() string {
 		Padding(1, 1).
 		Width(m.width - col1.GetWidth())
 
-	for i, choice := range m.questions[m.qid].Choices {
+	for i, choice := range m.state.current.Choices {
 		cursor, checked, style := "", " ", option_s
 
 		if slices.Contains(m.selected, i) {
@@ -61,7 +62,7 @@ func (m Model) Body() string {
 		bodyBuf.WriteByte('\n')
 	}
 
-	if (len(strings.Split(bodyBuf.String(), "\n")) + len(strings.Split(m.questions[m.qid].Prompt, "\n")) + 1) > 8 {
+	if (len(strings.Split(bodyBuf.String(), "\n")) + len(strings.Split(m.state.current.Prompt, "\n")) + 1) > 8 {
 		col1 = col1.
 			BorderRight(true).
 			BorderStyle(gloss.NormalBorder()).
@@ -74,23 +75,38 @@ func (m Model) Body() string {
 			BorderForeground(gloss.Color("238"))
 	}
 
+	accuracyColor := gloss.Color("122")
+	var accuracy float64 = 1
+	if m.answered > 0 {
+		accuracy = 1 - float64(m.missed)/float64(m.answered)
+	}
+
+	if accuracy < 0.6 {
+		accuracyColor = gloss.Color("204")
+	} else if accuracy < 0.8 {
+		accuracyColor = gloss.Color("222")
+	}
+
 	return gloss.JoinVertical(gloss.Left,
-		muted_s.Width(m.width).Render(fmt.Sprintf("Question %d", m.qid+1)),
+		muted_s.Width(m.width).Render(fmt.Sprintf("Question %d", m.answered+1)),
 		"",
 		gloss.JoinHorizontal(gloss.Center,
 			col1.Render(gloss.JoinVertical(gloss.Left,
-				default_s.Render(fmt.Sprintf("%s", m.questions[m.qid].Prompt)),
+				default_s.Render(fmt.Sprintf("%s", m.state.current.Prompt)),
 				"",
 				strings.TrimSuffix(bodyBuf.String(), "\n"))),
 			col2.AlignHorizontal(gloss.Center).Render(gloss.JoinVertical(gloss.Center,
 				muted_s.Render("Missed"),
-				gloss.NewStyle().Foreground(gloss.Color("204")).Render("4"),
+				gloss.NewStyle().Foreground(gloss.Color("204")).Render(
+					fmt.Sprintf("%d", m.missed)),
 				"",
 				muted_s.Render("Mastered"),
-				default_s.Render("8"),
+				default_s.Render(
+					fmt.Sprintf("%d", len(m.questions)-len(m.pool))),
 				"",
 				muted_s.Render("Accuracy"),
-				gloss.NewStyle().Foreground(gloss.Color("222")).Render("50%"),
+				gloss.NewStyle().Foreground(accuracyColor).Render(
+					fmt.Sprintf("%.2f%%", accuracy*100)),
 			)),
 		),
 	)

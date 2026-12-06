@@ -1,7 +1,10 @@
 package tui
 
 import (
+	"bQuiz/internal/parser"
 	"bQuiz/internal/tui/bubbles/progress"
+	"math"
+	"math/rand"
 	"slices"
 
 	tea "charm.land/bubbletea/v2"
@@ -16,12 +19,12 @@ func (m Model) handleKeyPress(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.cursor--
 		}
 	case "down", "j":
-		if m.cursor < len(m.questions[m.qid].Choices)-1 {
+		if m.cursor < len(m.state.current.Choices)-1 {
 			m.cursor++
 		}
 	case "space":
 		ok := slices.Contains(m.selected, m.cursor)
-		isStrict, maxSelections := m.questions[m.qid].Strict, len(m.questions[m.qid].Answers)
+		isStrict, maxSelections := m.state.current.Strict, len(m.state.current.Answers)
 		if isStrict {
 			if len(m.selected) < maxSelections {
 				goto toggle
@@ -38,13 +41,38 @@ func (m Model) handleKeyPress(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.selected = remove(m.selected, m.cursor)
 		}
 	case "enter":
-		m.qid = m.qid + 1
+		if len(m.selected) < 1 {
+			break
+		}
+
+		q, i := getScored(m.pool, m.state.current)
+		if q == nil {
+			panic("Err: If you're seeing this, something inexplicably catastrophic happened.")
+		}
+
+		if m.ScoreQuestion() {
+			q.score++
+
+			if q.score >= 3 {
+				m.pool = append(m.pool[:i], m.pool[i+1:]...)
+				m.missed = int(math.Max(0, float64(m.missed-1)))
+			}
+		} else {
+			q.score = 0
+			m.missed++
+		}
+
+		if len(m.pool) < 1 {
+			return m, tea.Quit
+		}
+
 		m.selected = []int{}
 		m.cursor = 0
+		m.answered++
 
-		if m.qid >= len(m.questions) {
-			m.qid = 0
-		}
+		m.state.prev = m.state.current
+		m.state.current = m.GetNewQuestion().ShuffleChoices()
+
 	}
 
 	return m, nil
@@ -54,6 +82,31 @@ func (m Model) handleWindowResize(msg tea.WindowSizeMsg) (tea.Model, tea.Cmd) {
 	terminal_s = terminal_s.Width(msg.Width).Height(msg.Height)
 	m.progress.SetWidth(m.width - 1)
 	return m, nil
+}
+
+func (m Model) ScoreQuestion() bool {
+	q, n := *m.state.current, 0
+
+	for _, i := range m.selected {
+		if !slices.Contains(q.Answers, q.Choices[i]) {
+			continue
+		}
+		n++
+	}
+	if (!q.Strict && n > 0) || n == len(q.Answers) {
+		return true
+	}
+	return false
+}
+
+func (m Model) GetNewQuestion() *parser.Question {
+	q := m.state.prev
+
+	for len(m.pool) > 0 && q == m.state.current {
+		q = m.pool[rand.Intn(len(m.pool))].question
+	}
+
+	return q
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
