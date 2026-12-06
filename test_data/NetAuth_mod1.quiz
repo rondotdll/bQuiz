@@ -1,0 +1,54 @@
+! Which security measure is typically found both inside and outside a data center facility?
+- Biometrics
+- A gate
+- Security Traps
+X Continuous video surveillance
+- Exit sensors
+
+!Which statement accurately characterizes the evolution of threats to network security?
+X Internal Threats can cause even greater damage than external threats.
+- Early Internet users often engaged in activities that would harm other users.
+- Internet architects planned for network security from the beginning
+- Threats have become less sophisticated while the technical knowledge needed by an attacker has grown.
+
+!Which security technology is commonly used by a teleworker when accessing resources on the main corporate office network?
+- SecureX
+- IPS
+X VPN
+- Biometric access
+
+!A security intern is reviewing the corporate network topology diagrams before participating in a security review. Which network topology would commonly have a large number of wired desktop computers?
+- Cloud
+- SOHO
+X CAN
+- Data center
+
+!Which type of network commonly makes use of redundant air conditioning and a security trap?
+- WAN
+- CAN
+X Data center
+- Cloud
+
+!Which technology is used to secure, monitor, and manage mobile devices?
+- Rootkit
+- ASA Firewall
+X MDM
+- VPN
+
+!When considering network security, what is the most valuable asset of an organization?
+- Personnel
+- Customers
+- Financial Resources
+X Data
+
+!What is hyperjacking?
+- Adding outdated security software to a virtual machine to gain access to a data center server
+X Taking over a virtual machine hypervisor as part of a data center attack
+- Overclocking the mesh network which connects the data center servers
+- Using processors from multiple computers to increase data processing power
+
+!Which resource is affected due to weak security settings for a device owned by the company, but housed in another location?
+- Hard copy
+X Cloud storage device
+- Social networking
+- Removable media
