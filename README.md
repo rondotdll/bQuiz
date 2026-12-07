@@ -1,5 +1,5 @@
 # [b]Quiz*
-A simple TUI study tool I made because Quizlet is lowkey dookie buns now. The app will continue quizzing you until you're correctly answered every question in your [question set(s)](#creating-a-question-set) correctly **3 times in a row**.
+A simple TUI study tool I made because Quizlet is lowkey dookie buns now. The app will continue quizzing you until you've correctly answered every question in your [question set(s)](#creating-a-question-set) correctly **3 times in a row**.
 > **name subject to change*
 ## Usage
 ### Creating a Question Set
