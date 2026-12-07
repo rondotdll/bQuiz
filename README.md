@@ -1,4 +1,4 @@
-# bQuiz*
+# [b]Quiz*
 A simple TUI study tool I made because Quizlet is lowkey dookie buns now. The app will continue quizing you until you're correctly answered every question in your [question set(s)](#creating-a-question-set) correctly **3 times in a row**.
 > **name subject to change*
 ## Usage
@@ -45,3 +45,5 @@ Want to study multiple question sets in bulk? Just pass them as additional argum
 ```sh
  ./bQuiz "./path/to/question_set_a.bqz" "./path/to/question_set_b.bqz"
  ```
+---
+> *Built by boron; made by humans. **always**.*
