@@ -48,15 +48,15 @@ func LoadQuiz(path string) []Question {
 		switch line[0] {
 		case '!':
 			parseState = Prompt
-			q.Strict = true
 			output = append(output, Question{})
 			q = &output[len(output)-1]
+			q.Strict = true
 			q.Prompt += strings.Trim(strings.Replace(line, "!", "", 1), " ")
 		case '?':
 			parseState = Prompt
-			q.Strict = false
 			output = append(output, Question{})
 			q = &output[len(output)-1]
+			q.Strict = false
 			q.Prompt += strings.Trim(strings.Replace(line, "?", "", 1), " ")
 		case '-':
 			parseState = Choice
