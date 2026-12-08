@@ -85,17 +85,19 @@ func (m Model) handleWindowResize(msg tea.WindowSizeMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) ScoreQuestion() bool {
-	q, n := *m.state.current, 0
+	q, c, i := m.state.current, 0, 0 // c = correct / i = incorrect
 
-	for _, i := range m.selected {
-		if !slices.Contains(q.Answers, q.Choices[i]) {
-			continue
+	for _, x := range m.selected {
+		if slices.Contains(q.Answers, q.Choices[x]) {
+			c++
+		} else {
+			i++
 		}
-		n++
 	}
-	if (!q.Strict && n > 0) || n == len(q.Answers) {
+	if i == 0 && ((q.Strict && c == len(q.Answers)) || (!q.Strict && c > 0)) {
 		return true
 	}
+
 	return false
 }
 
