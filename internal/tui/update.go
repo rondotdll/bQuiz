@@ -1,7 +1,6 @@
 package tui
 
 import (
-	"bQuiz/internal/parser"
 	"bQuiz/internal/tui/bubbles/progress"
 	"math"
 	"math/rand"
@@ -62,16 +61,23 @@ func (m Model) handleKeyPress(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.missed++
 		}
 
-		if len(m.pool) < 1 {
-			return m, tea.Quit
-		}
-
 		m.selected = []int{}
 		m.cursor = 0
 		m.answered++
 
 		m.state.prev = m.state.current
-		m.state.current = m.GetNewQuestion().ShuffleChoices()
+
+		// there's a very good chance this isn't any faster than a 3-part "if,else if" condition but idrc, lmao
+		switch len(m.pool) {
+		case 0:
+			return m, tea.Quit
+		case 1:
+			m.state.current = m.pool[0].question
+		default:
+			for m.state.current == m.state.prev {
+				m.state.current = m.pool[rand.Intn(len(m.pool))].question
+			}
+		}
 
 	}
 
@@ -99,16 +105,6 @@ func (m Model) ScoreQuestion() bool {
 	}
 
 	return false
-}
-
-func (m Model) GetNewQuestion() *parser.Question {
-	q := m.state.prev
-
-	for len(m.pool) > 0 && q == m.state.current {
-		q = m.pool[rand.Intn(len(m.pool))].question
-	}
-
-	return q
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {

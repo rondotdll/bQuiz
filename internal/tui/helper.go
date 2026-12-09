@@ -40,7 +40,7 @@ func removeAt(slice []int, i int) []int {
 func getScored(s []Scored, q *parser.Question) (*Scored, int) {
 	for i, v := range s {
 		if v.question == q {
-			return &s[i], i
+			return &(s[i]), i
 		}
 	}
 	return nil, -1
