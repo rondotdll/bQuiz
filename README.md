@@ -40,14 +40,15 @@ After you've created a question set, simply run `bQuiz` in your shell of choice,
  ./bQuiz "./path/to/question_set_file.bqz"
  ```
 
-Want to study multiple question sets in bulk? Just pass them as additional arguments!
-#### Windows:
-```sh
-./bQuiz.exe "C:\path\to\QuestionSetA.bqz" "C:\path\to\QuestionSetB.bqz" ...
-```
-#### Linux:
-```sh
- ./bQuiz "./path/to/question_set_a.bqz" "./path/to/question_set_b.bqz"
- ```
+> [!TIP]
+> Want to study multiple question sets in bulk? Just pass them as additional arguments! You can even pass directories!
+> #### Windows:
+> ```sh
+> ./bQuiz.exe "C:\path\to\QuestionSetA.bqz" "C:\path\to\QuestionSetB.bqz" "C:\path\to\AnotherQuizFolder\" ...
+> ```
+> #### Linux:
+> ```sh
+> ./bQuiz "./path/to/question_set_a.bqz" "./path/to/question_set_b.bqz" "./path/to/another_quiz_folder/"
+> ```
 ---
 > *Built by boron; made by humans. **always**.*
