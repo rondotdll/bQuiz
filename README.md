@@ -41,7 +41,9 @@ After you've created a question set, simply run `bQuiz` in your shell of choice,
  ```
 
 > [!TIP]
-> Want to study multiple question sets in bulk? Just pass them as additional arguments! You can even pass directories!
+> **Want to study multiple question sets in bulk?**
+> 
+> Just pass them as additional arguments (*you can even pass directories*)!
 > #### Windows:
 > ```sh
 > ./bQuiz.exe "C:\path\to\QuestionSetA.bqz" "C:\path\to\QuestionSetB.bqz" "C:\path\to\AnotherQuizFolder\" ...
