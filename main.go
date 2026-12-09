@@ -5,6 +5,7 @@ import (
 	"bQuiz/internal/tui"
 	"fmt"
 	"os"
+	"path/filepath"
 
 	tea "charm.land/bubbletea/v2"
 )
@@ -19,7 +20,32 @@ func main() {
 	}
 
 	for _, arg := range args {
-		questions = append(questions, parser.LoadQuiz(arg)...)
+		p, err := os.Stat(arg)
+		if err != nil {
+			panic("Err: Invalid path supplied")
+		}
+
+		if p.IsDir() {
+			dir, err := os.ReadDir(arg)
+			if err != nil {
+				panic("Err: Couldn't access contents of directory supplied (" + arg + ")")
+			}
+
+			for _, f := range dir {
+				q, err := parser.LoadQuiz(filepath.Join(arg, f.Name()))
+				if err != nil {
+					continue
+				}
+
+				questions = append(questions, q...)
+			}
+		} else {
+			q, err := parser.LoadQuiz(arg)
+			if err != nil {
+				panic(err.Error())
+			}
+			questions = append(questions, q...)
+		}
 	}
 
 	p := tea.NewProgram(tui.InitialModel(questions))

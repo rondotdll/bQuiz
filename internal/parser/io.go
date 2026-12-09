@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"errors"
 	"os"
 	"strings"
 )
@@ -26,14 +27,14 @@ func FReadAllLines(path string) []string {
 	return strings.Split(string(buf), "\n")
 }
 
-func LoadQuiz(path string) []Question {
+func LoadQuiz(path string) ([]Question, error) {
 	var output []Question = []Question{Question{}}
 	var parseState ParseState
 
 	lines := FReadAllLines(path)
 
 	if len(lines) < 1 {
-		panic("Err: Bad quiz file")
+		return []Question{}, errors.New("Err: Bad quiz file")
 	}
 
 	// TODO: Cleanup this logic
@@ -79,5 +80,5 @@ func LoadQuiz(path string) []Question {
 
 	}
 
-	return output[1:]
+	return output[1:], nil
 }
