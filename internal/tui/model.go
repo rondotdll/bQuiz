@@ -72,6 +72,10 @@ func InitialModel(questions []parser.Question) Model {
 	}
 }
 
+func (m Model) GetPool() []Scored {
+	return m.pool
+}
+
 func (m Model) Init() tea.Cmd {
 	return nil
 }

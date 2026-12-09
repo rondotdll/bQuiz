@@ -24,10 +24,22 @@ func main() {
 
 	p := tea.NewProgram(tui.InitialModel(questions))
 
-	if _, err := p.Run(); err != nil {
+	f, err := p.Run()
+
+	if err != nil {
 		fmt.Println("Error running program:", err)
 		os.Exit(1)
 	}
 
-	println("You've mastered everything! Nice work!")
+	m, ok := f.(tui.Model)
+	if !ok {
+		panic("Err: If you're seeing this, something inexplicably catastrophic happened.")
+	}
+
+	if len(m.GetPool()) == 0 {
+		println("You've mastered everything! Nice work!")
+	} else {
+		println("(exited by user)")
+	}
+
 }
