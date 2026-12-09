@@ -33,7 +33,7 @@ func main() {
 
 	m, ok := f.(tui.Model)
 	if !ok {
-		panic("Err: If you're seeing this, something inexplicably catastrophic happened.")
+		panic("Err: If you're seeing this, something inexplicably catastrophic happened")
 	}
 
 	if len(m.GetPool()) == 0 {

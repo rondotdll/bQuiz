@@ -46,7 +46,7 @@ func (m Model) handleKeyPress(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 		q, i := getScored(m.pool, m.state.current)
 		if q == nil {
-			panic("Err: If you're seeing this, something inexplicably catastrophic happened.")
+			panic("Err: If you're seeing this, something inexplicably catastrophic happened")
 		}
 
 		if m.ScoreQuestion() {
