@@ -12,7 +12,7 @@ import (
 
 func (m Model) Header() string {
 	title := GradientForeground(
-		overlay("///// [b]Quiz (study thing)", h_float("v0.2 BETA ", gloss.Right, m.width)),
+		overlay("///// [b]Quiz (study thing)", h_float("v0.3 BETA ", gloss.Right, m.width)),
 		gloss.Color(accent), gloss.Color("44"))
 
 	m.progress.PercentageStyle = muted_s
