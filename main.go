@@ -32,6 +32,9 @@ func main() {
 			}
 
 			for _, f := range dir {
+				if f.IsDir() {
+					continue
+				}
 				q, err := parser.LoadQuiz(filepath.Join(arg, f.Name()))
 				if err != nil {
 					continue
