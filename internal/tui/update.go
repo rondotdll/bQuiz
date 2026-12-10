@@ -75,7 +75,7 @@ func (m Model) handleKeyPress(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.state.current = m.pool[0].question
 		default:
 			for m.state.current == m.state.prev {
-				m.state.current = m.pool[rand.Intn(len(m.pool))].question
+				m.state.current = m.pool[rand.Intn(len(m.pool))].question.ShuffleChoices()
 			}
 		}
 
