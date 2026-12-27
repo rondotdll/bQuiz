@@ -1,8 +1,8 @@
 package main
 
 import (
+	"bQuiz/internal/app"
 	"bQuiz/internal/parser"
-	"bQuiz/internal/tui"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -51,7 +51,7 @@ func main() {
 		}
 	}
 
-	p := tea.NewProgram(tui.InitialModel(questions))
+	p := tea.NewProgram(app.New(questions))
 
 	f, err := p.Run()
 
@@ -60,12 +60,12 @@ func main() {
 		os.Exit(1)
 	}
 
-	m, ok := f.(tui.Model)
+	m, ok := f.(app.AppModel)
 	if !ok {
 		panic("Err: If you're seeing this, something inexplicably catastrophic happened")
 	}
 
-	if len(m.GetPool()) == 0 {
+	if m.IsComplete() {
 		println("You've mastered everything! Nice work!")
 	} else {
 		println("(exited by user)")

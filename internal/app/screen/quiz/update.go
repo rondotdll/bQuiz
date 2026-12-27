@@ -1,7 +1,6 @@
-package tui
+package quiz
 
 import (
-	"bQuiz/internal/tui/bubbles/progress"
 	"math"
 	"math/rand"
 	"slices"
@@ -9,15 +8,19 @@ import (
 	tea "charm.land/bubbletea/v2"
 )
 
-func (m Model) handleKeyPress(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+func (m QuizModel) handleResize(msg tea.WindowSizeMsg) (tea.Model, tea.Cmd) {
+	//m.width = 88
+	//m.height = 24
+	return m, nil
+}
+
+func (m QuizModel) handleKeyPress(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
-	case "ctrl+c", "q":
-		return m, tea.Quit
-	case "up", "k":
+	case "up", "w", "k":
 		if m.cursor > 0 {
 			m.cursor--
 		}
-	case "down", "j":
+	case "down", "s", "j":
 		if m.cursor < len(m.state.current.Choices)-1 {
 			m.cursor++
 		}
@@ -49,9 +52,8 @@ func (m Model) handleKeyPress(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			panic("Err: If you're seeing this, something inexplicably catastrophic happened")
 		}
 
-		if m.ScoreQuestion() {
+		if m.scoreQuestion() {
 			q.score++
-
 			if q.score >= 3 {
 				m.pool = append(m.pool[:i], m.pool[i+1:]...)
 				m.missed = int(math.Max(0, float64(m.missed-1)))
@@ -67,10 +69,10 @@ func (m Model) handleKeyPress(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 		m.state.prev = m.state.current
 
-		// there's a very good chance this isn't any faster than a 3-part "if,else if" condition but idrc, lmao
+		// there's a very good chance this isn't any faster than a 3-clause "if,else if" condition but idrc, lmao
 		switch len(m.pool) {
 		case 0:
-			return m, tea.Quit
+			return m, func() tea.Msg { return QuizMsg{true} }
 		case 1:
 			m.state.current = m.pool[0].question
 		default:
@@ -78,45 +80,17 @@ func (m Model) handleKeyPress(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 				m.state.current = m.pool[rand.Intn(len(m.pool))].question.ShuffleChoices()
 			}
 		}
-
 	}
-
 	return m, nil
 }
 
-func (m Model) handleWindowResize(msg tea.WindowSizeMsg) (tea.Model, tea.Cmd) {
-	terminal_s = terminal_s.Width(msg.Width).Height(msg.Height)
-	m.progress.SetWidth(m.width - 1)
-	return m, nil
-}
-
-func (m Model) ScoreQuestion() bool {
-	q, c, i := m.state.current, 0, 0 // c = correct / i = incorrect
-
-	for _, x := range m.selected {
-		if slices.Contains(q.Answers, q.Choices[x]) {
-			c++
-		} else {
-			i++
-		}
-	}
-	if i == 0 && ((q.Strict && c == len(q.Answers)) || (!q.Strict && c > 0)) {
-		return true
-	}
-
-	return false
-}
-
-func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+func (m QuizModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
-		return m.handleWindowResize(msg)
+		return m.handleResize(msg)
 	case tea.KeyPressMsg:
 		return m.handleKeyPress(msg)
-	case progress.FrameMsg:
-		var cmd tea.Cmd
-		m.progress, cmd = m.progress.Update(msg)
-		return m, cmd
+	default:
+		return m, nil
 	}
-	return m, nil
 }
