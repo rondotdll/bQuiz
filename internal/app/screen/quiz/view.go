@@ -15,7 +15,7 @@ import (
 
 func (m QuizModel) Header() string {
 	title := GradientForeground(
-		Overlay("///// [b]Quiz (study thing)", FloatX("v0.4 BETA ", gloss.Right, m.width)),
+		Overlay("///// [b]Quiz (study thing)", FloatX("v0.5 BETA ", gloss.Right, m.width)),
 		gloss.Color(AccentColor), gloss.Color("44"))
 
 	progressBar := progress.New(
