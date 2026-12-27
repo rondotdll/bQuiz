@@ -15,6 +15,10 @@ type QState struct {
 	current, prev *parser.Question
 }
 
+type BoxSize struct {
+	w, h int
+}
+
 type QuizModel struct {
 	pool  []QScored
 	state QState
@@ -26,9 +30,24 @@ type QuizModel struct {
 	cursor   int
 	selected []int
 
-	width  int
-	height int
+	//width  int
+	//height int
+
+	headerSize BoxSize
+	bodySize   BoxSize
+	footerSize BoxSize
 }
+
+const (
+	headerWidthTarget  = 255
+	headerHeightTarget = 2
+
+	bodyWidthTarget  = 80
+	bodyHeightTarget = 28
+
+	footerWidthTarget  = 88
+	footerHeightTarget = 4
+)
 
 func New(questions []parser.Question) *QuizModel {
 	var pool []QScored
@@ -61,8 +80,18 @@ func New(questions []parser.Question) *QuizModel {
 		cursor:   0,
 		selected: []int{},
 
-		width:  88,
-		height: 24,
+		headerSize: BoxSize{
+			w: headerWidthTarget,
+			h: headerHeightTarget,
+		},
+		bodySize: BoxSize{
+			w: bodyWidthTarget,
+			h: bodyHeightTarget,
+		},
+		footerSize: BoxSize{
+			w: footerWidthTarget,
+			h: footerHeightTarget,
+		},
 	}
 }
 

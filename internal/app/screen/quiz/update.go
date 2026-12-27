@@ -9,8 +9,28 @@ import (
 )
 
 func (m QuizModel) handleResize(msg tea.WindowSizeMsg) (tea.Model, tea.Cmd) {
-	//m.width = 88
-	//m.height = 24
+
+	m.headerSize = BoxSize{
+		w: msg.Width,
+		h: headerHeightTarget,
+	}
+
+	m.bodySize = BoxSize{
+		w: int(math.Floor(math.Min(
+			float64(msg.Width)*0.8,
+			bodyWidthTarget))),
+		h: int(math.Floor(math.Min(
+			float64(msg.Height)*0.8,
+			bodyHeightTarget))),
+	}
+
+	m.footerSize = BoxSize{
+		w: int(math.Floor(math.Min(
+			float64(msg.Width),
+			footerWidthTarget))),
+		h: footerHeightTarget,
+	}
+
 	return m, nil
 }
 

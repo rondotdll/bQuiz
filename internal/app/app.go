@@ -67,10 +67,12 @@ func (m AppModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m AppModel) View() tea.View {
 	v := tea.NewView(
-		styles.TerminalStyle.Render(
-			styles.WindowStyle.Render(
+		styles.TerminalStyle.
+			Width(m.width).
+			Height(m.height).
+			Render(
 				m.screens[m.active].View().Content,
-			)))
+			))
 
 	v.AltScreen = true
 
