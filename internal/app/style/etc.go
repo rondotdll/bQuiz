@@ -1,4 +1,4 @@
-package styles
+package style
 
 import (
 	"image/color"
@@ -7,47 +7,41 @@ import (
 	. "charm.land/lipgloss/v2"
 )
 
-const AccentColor = "#00ff55"
+// Overlay
+// overlays a string [b] on top of another string [a] using some align value [pos]
+//
+// For Example:
+//
+// println(Overlay(gloss.Center, "IOHSMDRNIGLOMDRNIHAFMIAFMFR", " (reference) ")) -> "IOHSMDR (reference) MIAFMFR"
+func Overlay(align Alignment, a, b string) string {
+	aw, ah := Size(a)
+	bw, bh := Size(b)
 
-var (
-	// Base Styles
-	TerminalStyle = NewStyle().
-			AlignHorizontal(Center).
-			AlignVertical(Center)
+	base := NewCanvas(
+		max(aw, bw),
+		max(ah, bh),
+	)
 
-	WindowStyle = NewStyle()
-	//BorderStyle(RoundedBorder()).
-	//BorderForeground(Color("#235c36"))
+	la := NewLayer(a).Z(0)
+	lb := NewLayer(b).Z(1)
 
-	// General Styles
-	DefaultStyle = NewStyle().
-			Foreground(Color("252"))
+	if aw > bw {
+		lb.X(int(float64(aw)*float64(align.X)) - int(float64(bw)*float64(align.X)))
+	} else if aw < bw {
+		la.X(int(float64(bw)*float64(align.X)) - int(float64(aw)*float64(align.X)))
+	}
 
-	StrongStyle = NewStyle().
-			Bold(true).
-			Foreground(Color("248"))
+	if ah > bh {
+		lb.Y(int(float64(ah)*float64(align.Y)) - int(float64(bh)*float64(align.Y)))
+	} else if ah < bh {
+		la.Y(int(float64(bh)*float64(align.Y)) - int(float64(ah)*float64(align.Y)))
+	}
 
-	StrongerStyle = StrongStyle.Foreground(Color(AccentColor))
-
-	MutedStyle = NewStyle().
-			Foreground(Color("240")).
-			AlignHorizontal(Center)
-
-	// Option Styles
-	OptionStyle = DefaultStyle.
-			Foreground(Color("245")).
-			Padding(0, 1)
-
-	OptionCheckedStyle = OptionStyle.
-				Foreground(White)
-
-	OptionFocusedStyle = OptionStyle.
-				Bold(true).
-				Foreground(Color(AccentColor))
-)
+	return base.Compose(NewCompositor(la, lb)).Render()
+}
 
 // Impose
-// superimposes string b over string a, ignoring whitespace.
+// superimposes a string [b] over another string [a], ignoring whitespace.
 //
 // For Example:
 //
@@ -84,7 +78,9 @@ func Impose(a, b string) string {
 	return base.Render()
 }
 
-func FillX(s string, w int) string {
+// FillRow
+// Fills the entire width [w] of a row by duplicating a string [s]
+func FillRow(s string, w int) string {
 	var result strings.Builder
 	// cell
 	c := []rune(s)
