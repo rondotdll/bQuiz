@@ -3,6 +3,8 @@ package quiz
 import (
 	"bQuiz/internal/parser"
 
+	. "bQuiz/internal/app/style"
+
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -13,10 +15,6 @@ type QScored struct {
 
 type QState struct {
 	current, prev *parser.Question
-}
-
-type BoxSize struct {
-	w, h int
 }
 
 type QuizModel struct {
@@ -40,7 +38,7 @@ type QuizModel struct {
 
 const (
 	headerWidthTarget  = 255
-	headerHeightTarget = 2
+	headerHeightTarget = 1
 
 	bodyWidthTarget  = 80
 	bodyHeightTarget = 28
@@ -81,16 +79,16 @@ func New(questions []parser.Question) *QuizModel {
 		selected: []int{},
 
 		headerSize: BoxSize{
-			w: headerWidthTarget,
-			h: headerHeightTarget,
+			W: headerWidthTarget,
+			H: headerHeightTarget,
 		},
 		bodySize: BoxSize{
-			w: bodyWidthTarget,
-			h: bodyHeightTarget,
+			W: bodyWidthTarget,
+			H: bodyHeightTarget,
 		},
 		footerSize: BoxSize{
-			w: footerWidthTarget,
-			h: footerHeightTarget,
+			W: footerWidthTarget,
+			H: footerHeightTarget,
 		},
 	}
 }

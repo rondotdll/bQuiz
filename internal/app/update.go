@@ -46,8 +46,8 @@ func (m AppModel) handleResize(msg tea.WindowSizeMsg) (tea.Model, tea.Cmd) {
 	m.contentSize.H = m.windowSize.H - m.headerSize.H
 
 	style.TerminalStyle = style.TerminalStyle.
-		Width(m.windowSize.W).
-		Height(m.windowSize.H)
+		Width(m.contentSize.W).
+		Height(m.contentSize.H)
 
 	m.screens[m.active], cmd = m.screens[m.active].Update(
 		tea.WindowSizeMsg{
