@@ -19,6 +19,7 @@ type AppModel struct {
 
 	headerSize  style.BoxSize
 	contentSize style.BoxSize
+	footerSize  style.BoxSize
 }
 
 // TODO: Parser logic should be handled within the Menu screen
@@ -37,6 +38,7 @@ func New(questions []parser.Question) *AppModel {
 
 		headerSize:  style.BoxSize{H: 1},
 		contentSize: style.BoxSize{},
+		footerSize:  style.BoxSize{H: 1},
 	}
 }
 

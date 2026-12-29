@@ -13,9 +13,8 @@ var (
 			AlignHorizontal(Center).
 			AlignVertical(Center)
 
-	WindowStyle = NewStyle()
-	//BorderStyle(RoundedBorder()).
-	//BorderForeground(Color("#235c36"))
+	AppHeaderStyle = NewStyle().
+			Foreground(Color("black"))
 
 	// General Styles
 	DefaultStyle = NewStyle().

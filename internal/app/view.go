@@ -1,8 +1,6 @@
 package app
 
 import (
-	"image/color"
-
 	. "bQuiz/internal/app/style"
 
 	tea "charm.land/bubbletea/v2"
@@ -12,25 +10,26 @@ import (
 func (m AppModel) Header() string {
 	var w = m.headerSize.W
 
-	return gloss.JoinVertical(gloss.Top,
-		GradientBackground(Overlay(CenterCenter,
-			GradientForeground(
-				FillRow("MADE BY HUMANS BUILT BY BORON ", w),
+	return GradientBackground(
+		Overlay(CenterCenter, true,
+			GradientForeground(FillRow("BUILT BY BORON / MADE BY HUMANS // ", w),
 				0, gloss.Darken(gloss.Color(AccentColor), 0.1), gloss.Darken(gloss.Color("44"), 0.1)),
-			gloss.NewStyle().Foreground(color.Black).Render(" [ EXPERIMENTAL SOFTWARE ] "),
-		), 0, gloss.Color(AccentColor), gloss.Color("44")),
-		"",
-		GradientForeground(
-			Impose(
-				" [b]Quiz (study thing)",
-				FloatX("v0.5 BETA ", gloss.Right, w),
-			), 0, gloss.Color(AccentColor), gloss.Color("44"),
-		),
-	)
+			AppHeaderStyle.Render(" [ EXPERIMENTAL SOFTWARE ] "),
+		), 0, gloss.Color(AccentColor), gloss.Color("44"))
 }
 
 func (m AppModel) Footer() string {
-	return ""
+	var w = m.footerSize.W
+
+	return GradientBackground(
+		Overlay(LeftCenter, false,
+			Overlay(RightCenter, false,
+				GradientForeground(FillRow("MADE BY HUMANS // BUILT BY BORON / ", w),
+					0, gloss.Darken(gloss.Color("44"), 0.1), gloss.Darken(gloss.Color(AccentColor), 0.1)),
+				AppHeaderStyle.Render(" v0.5 BETA "),
+			),
+			AppHeaderStyle.Render(" [b]Quiz (study thing) "),
+		), 0, gloss.Color("44"), gloss.Color(AccentColor))
 }
 
 func (m AppModel) View() tea.View {

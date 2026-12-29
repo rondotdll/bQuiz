@@ -40,10 +40,11 @@ func (m AppModel) handleResize(msg tea.WindowSizeMsg) (tea.Model, tea.Cmd) {
 	m.windowSize.H = msg.Height
 
 	m.headerSize.W = m.windowSize.W
-	m.headerSize.H = 3
 
 	m.contentSize.W = m.windowSize.W
-	m.contentSize.H = m.windowSize.H - m.headerSize.H
+	m.contentSize.H = m.windowSize.H - (m.headerSize.H + m.footerSize.H)
+
+	m.footerSize.W = m.windowSize.W
 
 	style.TerminalStyle = style.TerminalStyle.
 		Width(m.contentSize.W).
