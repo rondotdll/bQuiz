@@ -1,43 +1,72 @@
 package style
 
+// file is cursed af ngl (sorry lol)
+// #MadeByHumans
+
 import (
 	"image/color"
+	"math"
 	"strings"
 
 	. "charm.land/lipgloss/v2"
+	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // Overlay
-// overlays a string [b] on top of another string [a] using some align value [pos]
+// overlays a string [b] on top of another string [a] using some align value [align]
 //
 // For Example:
 //
-// println(Overlay(gloss.Center, "IOHSMDRNIGLOMDRNIHAFMIAFMFR", " (reference) ")) -> "IOHSMDR (reference) MIAFMFR"
-func Overlay(align Alignment, a, b string) string {
+// println(Overlay(gloss.Center, "IOHSMSRNIGLOMDRNIHAFMIAFMFR", " (reference) ")) -> "IOHSMDR (reference) MIAFMFR"
+//
+// Setting `trim` to true will ignore whitespace
+func Overlay(align Alignment, trim bool, a, b string) string {
 	aw, ah := Size(a)
 	bw, bh := Size(b)
 
-	base := NewCanvas(
-		max(aw, bw),
-		max(ah, bh),
-	)
+	/* Why ScreenBuffers instead of Canvases you might ask?
+	 * See comment in GradientForeground() */
+	buf := uv.NewScreenBuffer(max(aw, bw), max(ah, bh))
+	buf.Clear()
 
 	la := NewLayer(a).Z(0)
 	lb := NewLayer(b).Z(1)
 
-	if aw > bw {
-		lb.X(int(float64(aw)*float64(align.X)) - int(float64(bw)*float64(align.X)))
-	} else if aw < bw {
-		la.X(int(float64(bw)*float64(align.X)) - int(float64(aw)*float64(align.X)))
+	// brace yourself, next 24 lines are wack asf
+	/* (compiler wanted to complain about duplicated code fragments) */
+	h, v := func(foo *Layer, bar *Layer) (*Layer, *Layer) {
+		x := foo
+		y := foo
+
+		if foo.Width() > bar.Width() {
+			x = bar
+		}
+		if foo.Height() > bar.Height() {
+			y = bar
+		}
+
+		return x, y
+	}(la, lb)
+
+	h.X(int(
+		(math.Max(float64(la.Width()), float64(lb.Width())) * float64(align.X)) -
+			(math.Min(float64(la.Width()), float64(lb.Width())) * float64(align.X)),
+	))
+
+	v.Y(int(
+		(math.Max(float64(la.Height()), float64(lb.Height())) * float64(align.Y)) -
+			(math.Min(float64(la.Height()), float64(lb.Height())) * float64(align.Y)),
+	))
+
+	c := NewCompositor(la, lb)
+	c.Draw(buf, buf.Bounds())
+
+	if trim {
+		return strings.TrimSpace(buf.Render())
 	}
 
-	if ah > bh {
-		lb.Y(int(float64(ah)*float64(align.Y)) - int(float64(bh)*float64(align.Y)))
-	} else if ah < bh {
-		la.Y(int(float64(bh)*float64(align.Y)) - int(float64(ah)*float64(align.Y)))
-	}
-
-	return base.Compose(NewCompositor(la, lb)).Render()
+	return buf.Render()
 }
 
 // Impose
@@ -46,19 +75,24 @@ func Overlay(align Alignment, a, b string) string {
 // For Example:
 //
 // println(Impose("aardvark", "   BAT")) -> "aarBATrk"`
-func Impose(a, b string) string {
+//
+// Setting `trim` to true will ignore whitespace
+func Impose(trim bool, a, b string) string {
 	aw, ah := Size(a)
 	bw, bh := Size(b)
 
-	base := NewCanvas(
-		max(aw, bw),
-		max(ah, bh),
-	).Compose(NewLayer(a))
+	/* Why ScreenBuffers instead of Canvases you might ask?
+	 * See comment in GradientForeground() */
 
-	top := NewCanvas(
-		bw,
-		bh,
-	).Compose(NewLayer(b))
+	// base layer
+	base := uv.NewScreenBuffer(max(aw, bw), max(ah, bh))
+	base.Clear()
+	NewLayer(a).Draw(base, base.Bounds())
+
+	// top layer
+	top := uv.NewScreenBuffer(bw, bh)
+	top.Clear()
+	NewLayer(b).Draw(top, top.Bounds())
 
 	for y := range bh {
 		for x := range bw {
@@ -75,7 +109,12 @@ func Impose(a, b string) string {
 		}
 	}
 
-	return base.Render()
+	out := base.Render()
+	if trim {
+		out = strings.TrimSpace(out)
+	}
+
+	return out
 }
 
 // FillRow
@@ -109,20 +148,26 @@ func GradientForeground(s string, angle float64, stops ...color.Color) string {
 	// gradient (blend)
 	g := Blend2D(w, h, angle, stops...)
 
-	// view (canvas)
-	v := NewCanvas(w, h)
-	v.Compose(NewLayer(s))
+	/* Fun Fact: Canvas.Render() automatically trims any trailing whitespace!
+	 * This means that gradients will NOT apply to any right-padded strings. */
+	//v := NewCanvas(w, h)
+	//v.Compose(NewLayer(s))
+	buf := uv.NewScreenBuffer(w, h)
+	buf.Method = ansi.GraphemeWidth
+
+	NewLayer(s).Draw(buf, buf.Bounds())
 
 	for y := range h {
 		for x := range w {
-			// cell
-			if c := v.CellAt(x, y); c != nil {
+			// cell (perfect)
+			if c := buf.CellAt(x, y); c != nil {
 				c.Style.Fg = g[y*w+x]
 			}
 		}
 	}
 
-	return v.Render()
+	//return v.Render() // <- Why is there not a flag to ignore or include whitespace???
+	return buf.Render()
 }
 
 // GradientBackground
@@ -134,18 +179,29 @@ func GradientBackground(s string, angle float64, stops ...color.Color) string {
 	// gradient (blend)
 	g := Blend2D(w, h, angle, stops...)
 
-	// view (canvas)
-	v := NewCanvas(w, h)
-	v.Compose(NewLayer(s))
+	buf := uv.NewScreenBuffer(w, h)
+	buf.Method = ansi.GraphemeWidth
+	buf.Clear()
+
+	NewLayer(s).Draw(buf, buf.Bounds())
 
 	for y := range h {
 		for x := range w {
-			// cell
-			if c := v.CellAt(x, y); c != nil {
-				c.Style.Bg = g[y*w+x]
+			// cell (perfect)
+			c := buf.CellAt(x, y)
+
+			/* nil cells imply whitespace; since we're applying background colors
+			 * we need to populate said whitespace with empty cells to be styled. */
+			if c == nil { // impossible edge case? (should handle anyways)
+				c = new(uv.Cell)
+				c.Empty()
+
+				buf.SetCell(x, y, c)
 			}
+
+			c.Style.Bg = g[y*w+x]
 		}
 	}
 
-	return v.Render()
+	return buf.Render()
 }
