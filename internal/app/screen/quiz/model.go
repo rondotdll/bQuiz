@@ -45,6 +45,9 @@ const (
 
 	footerWidthTarget  = 88
 	footerHeightTarget = 4
+
+	progressHeaderEmptyChar  = '▔'
+	progressHeaderFilledChar = '▀'
 )
 
 func New(questions []parser.Question) *QuizModel {

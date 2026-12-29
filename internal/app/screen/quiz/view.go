@@ -13,11 +13,14 @@ import (
 )
 
 func (m QuizModel) Header() string {
+	var w = m.headerSize.W
+
 	progressBar := progress.New(
-		progress.WithColors(gloss.Color(AccentColor), gloss.Color("44")),
-		progress.WithFillCharacters('━', '─'))
-	progressBar.SetWidth(m.headerSize.W - 1)
-	progressBar.PercentageStyle = MutedStyle
+		progress.WithColors(gloss.Color(AccentColor), gloss.Color(OffAccentColor)),
+		progress.WithFillCharacters(progressHeaderFilledChar, progressHeaderEmptyChar))
+	progressBar.ShowPercentage = false
+
+	progressBar.SetWidth(w)
 
 	return progressBar.ViewAs(
 		float64(len(m.questions)-len(m.pool)) / float64(len(m.questions)))
@@ -119,6 +122,7 @@ func (m QuizModel) Footer() string {
 	return MutedStyle.
 		Width(footerWidthTarget).
 		Padding(1, 0).
+		MarginBottom(int(math.Min(3, float64(m.bodySize.H)*0.125))).
 		BorderStyle(gloss.NormalBorder()).
 		BorderForeground(gloss.Color("238")).
 		Render(

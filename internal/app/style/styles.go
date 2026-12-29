@@ -4,17 +4,20 @@ import (
 	. "charm.land/lipgloss/v2"
 )
 
-const AccentColor = "#00ff55"
+const (
+	AccentColor    = "#00ff55"
+	OffAccentColor = "44"
+)
 
 var (
-	// Base Styles
+	// Base App Styles
 	TerminalStyle = NewStyle().
 			Padding(0).
 			AlignHorizontal(Center).
 			AlignVertical(Center)
 
 	AppHeaderStyle = NewStyle().
-			Foreground(Color("black"))
+			Foreground(Color("236"))
 
 	// General Styles
 	DefaultStyle = NewStyle().

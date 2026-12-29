@@ -11,12 +11,10 @@ import (
 func (m QuizModel) handleResize(msg tea.WindowSizeMsg) (tea.Model, tea.Cmd) {
 
 	m.headerSize.W = msg.Width
-	m.headerSize.H = headerHeightTarget
-
-	m.footerSize.H = footerHeightTarget
 	m.footerSize.W = int(math.Floor(math.Min(
 		float64(msg.Width),
 		footerWidthTarget)))
+	m.footerSize.H = footerHeightTarget + int(math.Min(6, float64(m.bodySize.H)*0.125))
 
 	m.bodySize.W = int(math.Floor(math.Min(
 		float64(msg.Width)*0.8,
